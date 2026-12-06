@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [master]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -21,3 +22,42 @@ jobs:
         run: bundle exec rspec
       - name: Run linter
         run: bundle exec rubocop
+
+  # Runs only when a version tag (e.g. v2.0.1) is pushed, after the tests pass.
+  # Publishes the same gem under two names on RubyGems.org.
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # needed for RubyGems.org trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+      - name: Check tag matches gem version
+        run: |
+          version=$(ruby -Ilib -e 'require "englishnepalidateconverter/version"; puts EnglishNepaliDateConverter::VERSION')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match gem version $version"
+            exit 1
+          fi
+      - name: Build gems
+        run: |
+          ruby -rrubygems/package -e '
+            spec = Gem::Specification.load("englishnepalidateconverter.gemspec")
+            %w[englishnepalidateconverter english_nepali_date_converter].each do |name|
+              copy = spec.dup
+              copy.name = name
+              Gem::Package.build(copy)
+            end
+          '
+          ls -l *.gem
+      - uses: rubygems/configure-rubygems-credentials@v1
+      - name: Push gems to RubyGems.org
+        run: |
+          for gem in *.gem; do
+            gem push "$gem"
+          done
