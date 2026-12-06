@@ -7,8 +7,10 @@ A dependency-free Ruby gem that converts dates between the Gregorian calendar (A
 ```ruby
 require "englishnepalidateconverter"
 
-Date.new(2014, 1, 17).to_bs.to_nepali  # => "माघ ३, २०७०"
-BSDate.new(2070, 10, 3).to_ad          # => #<Date: 2014-01-17>
+Converter = EnglishNepaliDateConverter::Converter
+
+Converter.to_bs(Date.new(2014, 1, 17)).to_nepali  # => "माघ ३, २०७०"
+Converter.to_ad(2070, 10, 3)                      # => #<Date: 2014-01-17>
 ```
 
 ## Contents
@@ -17,6 +19,7 @@ BSDate.new(2070, 10, 3).to_ad          # => #<Date: 2014-01-17>
 - [Supported date range](#supported-date-range)
 - [Installation](#installation)
 - [Usage](#usage)
+  - [The converter](#the-converter)
   - [Convert BS to AD](#convert-bs-to-ad)
   - [Convert AD to BS](#convert-ad-to-bs)
   - [Today's date in BS](#todays-date-in-bs)
@@ -79,6 +82,20 @@ Require the gem once. It loads `date` for you:
 require "englishnepalidateconverter"
 ```
 
+### The converter
+
+`EnglishNepaliDateConverter::Converter` handles both directions in one place:
+
+```ruby
+Converter = EnglishNepaliDateConverter::Converter
+
+Converter.to_bs(Date.new(2025, 9, 3))     # => BSDate 2082-05-18
+Converter.to_ad(BSDate.new(2082, 5, 18))  # => #<Date: 2025-09-03>
+Converter.to_ad(2082, 5, 18)              # => #<Date: 2025-09-03>
+```
+
+Both methods check that the date is within the [supported range](#supported-date-range). `Date#to_bs`, `BSDate#to_ad` and `BSDate.from_ad`, described below, are shortcuts that call the converter.
+
 ### Convert BS to AD
 
 Create a `BSDate` from a year, month and day, then call `to_ad`. It returns a standard Ruby `Date`:
@@ -105,7 +122,7 @@ bs_date.month  # => 10
 bs_date.day    # => 3
 ```
 
-`BSDate.from_ad(date)` does the same conversion, but `Date#to_bs` is recommended because it also checks that the date is within the [supported range](#supported-date-range).
+`BSDate.from_ad(date)` does the same conversion.
 
 ### Today's date in BS
 
@@ -178,8 +195,8 @@ All of the gem's errors inherit from `EnglishNepaliDateConverter::Error`, so you
 
 | Error | Raised when |
 |---|---|
-| `DateOutOfRangeError` | `Date#to_bs` gets a date outside 1943-04-14 to 2034-04-13. |
-| `BSDateOutOfRangeError` | `BSDate#to_ad` (and methods that use it, such as `day_name`) gets a year outside 2000 to 2090, a month outside 1 to 12, or a day that doesn't exist in that BS month. |
+| `DateOutOfRangeError` | `Converter.to_bs` (or `Date#to_bs`, `BSDate.from_ad`) gets a date outside 1943-04-14 to 2034-04-13. |
+| `BSDateOutOfRangeError` | `Converter.to_ad` or `BSDate#to_ad` (and methods that use it, such as `day_name`) gets a year outside 2000 to 2090, a month outside 1 to 12, or a day that doesn't exist in that BS month. |
 
 ```ruby
 begin
@@ -194,19 +211,21 @@ end
 
 ## API reference
 
-`BSDate`, `DateOutOfRangeError` and `BSDateOutOfRangeError` are available at the top level, and also inside `EnglishNepaliDateConverter`.
+`Converter` lives only inside `EnglishNepaliDateConverter`. `BSDate`, `DateOutOfRangeError` and `BSDateOutOfRangeError` are available at the top level, and also inside `EnglishNepaliDateConverter`.
 
 | Method | Returns | Description |
 |---|---|---|
+| `Converter.to_bs(date)` | `BSDate` | Converts a `Date` to BS, with a range check. |
+| `Converter.to_ad(bs_date)` or `Converter.to_ad(year, month, day)` | `Date` | Converts a BS date to AD, with a range check. |
 | `BSDate.new(year, month, day)` | `BSDate` | A BS date. Not validated until it is used. |
 | `BSDate.new` | `BSDate` | Today's date in BS. |
-| `BSDate.from_ad(date)` | `BSDate` | Converts a `Date` to BS, without the range check. |
+| `BSDate.from_ad(date)` | `BSDate` | Same as `Converter.to_bs`. |
 | `BSDate#year`, `#month`, `#day` | `Integer` | Parts of the BS date. |
 | `BSDate#to_ad` | `Date` | Converts to AD. |
 | `BSDate#month_name(romanized: false)` | `String` | Month name in Nepali, or romanized Nepali. |
 | `BSDate#day_name(romanized: nil, localized: nil)` | `String` | Weekday name in Nepali, romanized Nepali or English. |
 | `BSDate#to_nepali` | `String` | Formatted date, e.g. `"माघ ३, २०७०"`. |
-| `Date#to_bs` | `BSDate` | Converts to BS, with a range check. |
+| `Date#to_bs` | `BSDate` | Same as `Converter.to_bs`. |
 | `Integer#to_nepali` | `String` | The number in Nepali digits. |
 
 ## Development
@@ -220,7 +239,7 @@ bundle exec rubocop       # run the linter
 bundle exec rake install  # build and install the gem locally
 ```
 
-The BS month-length table is in [`lib/englishnepalidateconverter/bs_calendar.rb`](lib/englishnepalidateconverter/bs_calendar.rb). To support more years, add rows there and extend the range constants in [`lib/englishnepalidateconverter/extensions/date.rb`](lib/englishnepalidateconverter/extensions/date.rb).
+The BS month-length table is in [`lib/englishnepalidateconverter/bs_calendar.rb`](lib/englishnepalidateconverter/bs_calendar.rb). To support more years, add rows there. The supported AD and BS ranges are derived from the table, and all conversion logic lives in [`lib/englishnepalidateconverter/converter.rb`](lib/englishnepalidateconverter/converter.rb).
 
 ## Contributing
 
