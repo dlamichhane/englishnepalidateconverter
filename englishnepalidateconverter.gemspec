@@ -8,7 +8,7 @@ require "englishnepalidateconverter/version"
 Gem::Specification.new do |spec|
   spec.name          = "englishnepalidateconverter"
   spec.version       = EnglishNepaliDateConverter::VERSION
-  spec.date          = %(2025-09-01)
+  spec.date          = %(2026-12-06)
   spec.authors       = ["dlamichhane"]
   spec.email         = ["lamichhanedeepak@gmail.com"]
   spec.description   = "Conversion of Gregorian calendar to Nepali Calendar"
@@ -25,9 +25,9 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "pry-byebug"
   spec.add_development_dependency "rake"
   spec.add_development_dependency "rspec", "~> 3.13"
-  spec.add_development_dependency "rubocop", "~> 1.8"
-  spec.add_development_dependency "rubocop-rake"
-  spec.add_development_dependency "rubocop-rspec"
+  spec.add_development_dependency "rubocop", "~> 1.93"
+  spec.add_development_dependency "rubocop-rake", "~> 0.7"
+  spec.add_development_dependency "rubocop-rspec", "~> 3.11"
 
   spec.required_ruby_version = ">= 4.0"
 end
