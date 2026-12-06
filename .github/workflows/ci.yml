@@ -55,17 +55,17 @@ jobs:
             end
           '
           ls -l *.gem
-
-      - name: Configure RubyGems credentials (englishnepalidateconverter)
+      - name: Configure RubyGems credentials
         uses: rubygems/configure-rubygems-credentials@v2.2.0
-      - name: Push englishnepalidateconverter
-        run: gem push englishnepalidateconverter-*.gem
-
-      # The first release of a new gem through a pending trusted publisher needs
-      # the RubyGems.org account ID. Set it as the repository variable RUBYGEMS_OWNER_ID.
-      - name: Configure RubyGems credentials (english_nepali_date_converter)
-        uses: rubygems/configure-rubygems-credentials@v2.2.0
-        with:
-          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
-      - name: Push english_nepali_date_converter
-        run: gem push english_nepali_date_converter-*.gem
+      - name: Push gems to RubyGems.org
+        run: |
+          for gem in *.gem; do
+            if output=$(gem push "$gem" 2>&1); then
+              echo "$output"
+            elif echo "$output" | grep -q "Repushing of gem versions is not allowed"; then
+              echo "$gem is already on RubyGems.org, skipping"
+            else
+              echo "$output"
+              exit 1
+            fi
+          done
