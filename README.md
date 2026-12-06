@@ -1,5 +1,6 @@
 # EnglishNepaliDateConverter
 
+[![CI](https://github.com/dlamichhane/englishnepalidateconverter/actions/workflows/ci.yml/badge.svg)](https://github.com/dlamichhane/englishnepalidateconverter/actions/workflows/ci.yml)
 [![Gem Version](https://badge.fury.io/rb/englishnepalidateconverter.svg)](https://rubygems.org/gems/englishnepalidateconverter)
 
 A dependency-free Ruby gem that converts dates between the Gregorian calendar (AD) and the Bikram Sambat calendar (BS), Nepal's official calendar. It can also format BS dates in Nepali script, with month and weekday names in Nepali, romanized Nepali or English.

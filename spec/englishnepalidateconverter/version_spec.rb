@@ -2,6 +2,6 @@
 
 RSpec.describe EnglishNepaliDateConverter do
   it "should be a valid version" do
-    expect(EnglishNepaliDateConverter::VERSION).to eq("1.0.0")
+    expect(EnglishNepaliDateConverter::VERSION).to eq("2.0.0")
   end
 end
