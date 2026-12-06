@@ -86,4 +86,4 @@ puts 16.to_nepali    # => "१६"
 
 This project is licensed under the MIT License - see the [LICENSE.txt](LICENSE.txt) file for details.
 
-Copyright (c) 2014 dlamichhane
+Copyright (c) 2026 dlamichhane
