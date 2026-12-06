@@ -46,10 +46,10 @@ Converter.to_ad(2070, 10, 3)                      # => #<Date: 2014-01-17>
 
 Conversion uses a built-in table of BS month lengths, so it only works within this range:
 
-| Direction | From | To |
-|---|---|---|
-| AD → BS | 1943-04-14 | 2034-04-13 |
-| BS → AD | 2000-01-01 | 2090-12-30 |
+| Direction | From       | To         |
+| --------- | ---------- | ---------- |
+| AD → BS   | 1943-04-14 | 2034-04-13 |
+| BS → AD   | 2000-01-01 | 2090-12-30 |
 
 Dates outside this range raise an error. See [Error handling](#error-handling).
 
@@ -153,32 +153,32 @@ bs_date.to_nepali                    # => "माघ ३, २०७०"
 
 #### Months
 
-| # | Nepali | Romanized |
-|---|---|---|
-| 1 | बैशाख | Baisakh |
-| 2 | जेठ | Jeth |
-| 3 | असार | Asar |
-| 4 | श्रावण | Shrawan |
-| 5 | भाद्र | Bhadra |
-| 6 | आश्विन | Ashwin |
-| 7 | कार्तिक | Kartik |
-| 8 | मंसिर | Mangsir |
-| 9 | पुष | Poush |
-| 10 | माघ | Magh |
-| 11 | फाल्गुण | Falgun |
-| 12 | चैत | Chaitra |
+| #   | Nepali  | Romanized |
+| --- | ------- | --------- |
+| 1   | बैशाख   | Baisakh   |
+| 2   | जेठ     | Jeth      |
+| 3   | असार    | Asar      |
+| 4   | श्रावण  | Shrawan   |
+| 5   | भाद्र   | Bhadra    |
+| 6   | आश्विन  | Ashwin    |
+| 7   | कार्तिक | Kartik    |
+| 8   | मंसिर   | Mangsir   |
+| 9   | पुष     | Poush     |
+| 10  | माघ     | Magh      |
+| 11  | फाल्गुण | Falgun    |
+| 12  | चैत     | Chaitra   |
 
 #### Weekdays
 
-| English | Nepali | Romanized |
-|---|---|---|
-| Sunday | आइतबार | Aaitabar |
-| Monday | सोमबार | Sombar |
-| Tuesday | मंगलवार | Mangalbar |
-| Wednesday | बुधबार | Budhbar |
-| Thursday | बिहीबार | Bihibar |
-| Friday | शुक्रबार | Shukrabar |
-| Saturday | शनिवार | Shanibar |
+| English   | Nepali   | Romanized |
+| --------- | -------- | --------- |
+| Sunday    | आइतबार   | Aaitabar  |
+| Monday    | सोमबार   | Sombar    |
+| Tuesday   | मंगलवार  | Mangalbar |
+| Wednesday | बुधबार   | Budhbar   |
+| Thursday  | बिहीबार  | Bihibar   |
+| Friday    | शुक्रबार | Shukrabar |
+| Saturday  | शनिवार   | Shanibar  |
 
 ### Nepali digits
 
@@ -194,9 +194,9 @@ The gem adds `to_nepali` to `Integer`, which returns the number written in Nepal
 
 All of the gem's errors inherit from `EnglishNepaliDateConverter::Error`, so you can catch them all with one `rescue`:
 
-| Error | Raised when |
-|---|---|
-| `DateOutOfRangeError` | `Converter.to_bs` (or `Date#to_bs`, `BSDate.from_ad`) gets a date outside 1943-04-14 to 2034-04-13. |
+| Error                   | Raised when                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DateOutOfRangeError`   | `Converter.to_bs` (or `Date#to_bs`, `BSDate.from_ad`) gets a date outside 1943-04-14 to 2034-04-13.                                                                                        |
 | `BSDateOutOfRangeError` | `Converter.to_ad` or `BSDate#to_ad` (and methods that use it, such as `day_name`) gets a year outside 2000 to 2090, a month outside 1 to 12, or a day that doesn't exist in that BS month. |
 
 ```ruby
@@ -214,20 +214,20 @@ end
 
 `Converter` lives only inside `EnglishNepaliDateConverter`. `BSDate`, `DateOutOfRangeError` and `BSDateOutOfRangeError` are available at the top level, and also inside `EnglishNepaliDateConverter`.
 
-| Method | Returns | Description |
-|---|---|---|
-| `Converter.to_bs(date)` | `BSDate` | Converts a `Date` to BS, with a range check. |
-| `Converter.to_ad(bs_date)` or `Converter.to_ad(year, month, day)` | `Date` | Converts a BS date to AD, with a range check. |
-| `BSDate.new(year, month, day)` | `BSDate` | A BS date. Not validated until it is used. |
-| `BSDate.new` | `BSDate` | Today's date in BS. |
-| `BSDate.from_ad(date)` | `BSDate` | Same as `Converter.to_bs`. |
-| `BSDate#year`, `#month`, `#day` | `Integer` | Parts of the BS date. |
-| `BSDate#to_ad` | `Date` | Converts to AD. |
-| `BSDate#month_name(romanized: false)` | `String` | Month name in Nepali, or romanized Nepali. |
-| `BSDate#day_name(romanized: nil, localized: nil)` | `String` | Weekday name in Nepali, romanized Nepali or English. |
-| `BSDate#to_nepali` | `String` | Formatted date, e.g. `"माघ ३, २०७०"`. |
-| `Date#to_bs` | `BSDate` | Same as `Converter.to_bs`. |
-| `Integer#to_nepali` | `String` | The number in Nepali digits. |
+| Method                                                            | Returns   | Description                                          |
+| ----------------------------------------------------------------- | --------- | ---------------------------------------------------- |
+| `Converter.to_bs(date)`                                           | `BSDate`  | Converts a `Date` to BS, with a range check.         |
+| `Converter.to_ad(bs_date)` or `Converter.to_ad(year, month, day)` | `Date`    | Converts a BS date to AD, with a range check.        |
+| `BSDate.new(year, month, day)`                                    | `BSDate`  | A BS date. Not validated until it is used.           |
+| `BSDate.new`                                                      | `BSDate`  | Today's date in BS.                                  |
+| `BSDate.from_ad(date)`                                            | `BSDate`  | Same as `Converter.to_bs`.                           |
+| `BSDate#year`, `#month`, `#day`                                   | `Integer` | Parts of the BS date.                                |
+| `BSDate#to_ad`                                                    | `Date`    | Converts to AD.                                      |
+| `BSDate#month_name(romanized: false)`                             | `String`  | Month name in Nepali, or romanized Nepali.           |
+| `BSDate#day_name(romanized: nil, localized: nil)`                 | `String`  | Weekday name in Nepali, romanized Nepali or English. |
+| `BSDate#to_nepali`                                                | `String`  | Formatted date, e.g. `"माघ ३, २०७०"`.                |
+| `Date#to_bs`                                                      | `BSDate`  | Same as `Converter.to_bs`.                           |
+| `Integer#to_nepali`                                               | `String`  | The number in Nepali digits.                         |
 
 ## Development
 
@@ -255,4 +255,4 @@ Bug reports and pull requests are welcome on [GitHub](https://github.com/dlamich
 
 This gem is available under the [MIT License](LICENSE.txt).
 
-Copyright (c) 2026 dlamichhane
+Copyright (c) 2027 dlamichhane
