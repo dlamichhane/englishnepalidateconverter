@@ -1,0 +1,89 @@
+name: Bump version
+
+# Run from GitHub: Actions → "Bump version" → Run workflow, then pick patch, minor or major.
+# It updates lib/englishnepalidateconverter/version.rb, commits it to master, and starts
+# CI on master. CI sees a version with no tag yet, publishes the gem and tags vX.Y.Z.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version to bump"
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write # push the version commit
+  actions: write # start the CI workflow
+
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Run tests before bumping
+        run: |
+          bundle exec rspec
+          bundle exec rubocop
+
+      - name: Bump version.rb
+        id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          file=lib/englishnepalidateconverter/version.rb
+          new_version=$(ruby -e '
+            file, bump = ARGV
+            source = File.read(file)
+            match = source.match(/VERSION = "(\d+)\.(\d+)\.(\d+)"/) or abort("No VERSION found in #{file}")
+            major, minor, patch = match.captures.map(&:to_i)
+            case bump
+            when "major" then major += 1; minor = 0; patch = 0
+            when "minor" then minor += 1; patch = 0
+            when "patch" then patch += 1
+            else abort("Unknown bump: #{bump}")
+            end
+            version = "#{major}.#{minor}.#{patch}"
+            File.write(file, source.sub(match[0], %(VERSION = "#{version}")))
+            puts version
+          ' "$file" "$BUMP")
+          if git rev-parse -q --verify "refs/tags/v$new_version" >/dev/null || \
+             git ls-remote --exit-code --tags origin "refs/tags/v$new_version" >/dev/null; then
+            echo "Tag v$new_version already exists"
+            exit 1
+          fi
+          echo "version=$new_version" >> "$GITHUB_OUTPUT"
+          git diff
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/englishnepalidateconverter/version.rb
+          git commit -m "Bump version to $VERSION"
+          git push origin master
+
+      # A push made with GITHUB_TOKEN does not trigger other workflows,
+      # so start CI on master explicitly; its release job publishes and tags.
+      - name: Start release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref master
