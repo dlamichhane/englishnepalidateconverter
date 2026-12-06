@@ -2,6 +2,8 @@
 
 require "date"
 require_relative "bs_calendar"
+require_relative "bs_date"
+require_relative "errors"
 
 module EnglishNepaliDateConverter
   # Converts dates between the Gregorian (AD) and Bikram Sambat (BS) calendars.
@@ -9,11 +11,13 @@ module EnglishNepaliDateConverter
     include BSCalendar
 
     AD_RANGE = (EPOCH_AD..(EPOCH_AD + MONTH_DAYS.values.sum(&:sum) - 1))
+    BS_RANGE = (EPOCH_BS..[MONTH_DAYS.keys.last, 12, MONTH_DAYS.values.last.last])
 
     class << self
-      # Convert an AD Date to a BSDate.
+      # Convert an AD date (Date, DateTime or Time) to a BSDate.
       # Raises DateOutOfRangeError outside the supported range.
       def to_bs(ad_date)
+        ad_date = ad_date.to_date
         unless AD_RANGE.cover?(ad_date)
           raise DateOutOfRangeError,
                 "Date #{ad_date} is out of supported AD Range (#{AD_RANGE.begin} - #{AD_RANGE.end})"
@@ -46,7 +50,7 @@ module EnglishNepaliDateConverter
 
         raise BSDateOutOfRangeError,
               "BS date #{year}-#{month}-#{day} is out of supported range " \
-              "(#{EPOCH_BS.join("-")} - #{MONTH_DAYS.keys.last}-12-#{MONTH_DAYS.values.last.last})"
+              "(#{BS_RANGE.begin.join("-")} - #{BS_RANGE.end.join("-")})"
       end
 
       def bs_to_jd(year, month, day)

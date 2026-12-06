@@ -23,6 +23,10 @@ describe EnglishNepaliDateConverter::Converter do
       expect(bs_parts(described_class.to_bs(Date.new(2034, 4, 13)))).to eq([2090, 12, 30])
     end
 
+    it "converts a DateTime late on the last supported day" do
+      expect(bs_parts(described_class.to_bs(DateTime.new(2034, 4, 13, 23)))).to eq([2090, 12, 30])
+    end
+
     it "raises DateOutOfRangeError before the supported range" do
       expect { described_class.to_bs(Date.new(1943, 4, 13)) }
         .to raise_error(EnglishNepaliDateConverter::DateOutOfRangeError)
