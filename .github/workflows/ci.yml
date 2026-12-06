@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches: [master]
-    tags: ["v*"]
   pull_request:
+  # Run manually from the Actions tab to retry a release, e.g. if one of the
+  # two gems failed to publish. Gems already on RubyGems.org are skipped.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,28 +25,47 @@ jobs:
       - name: Run linter
         run: bundle exec rubocop
 
-  # Runs only when a version tag (e.g. v2.0.1) is pushed, after the tests pass.
-  # Publishes the same gem under two names on RubyGems.org.
+  # Releases automatically when a commit on master has a version that has no
+  # git tag yet: builds the gem under both names, pushes both to RubyGems.org,
+  # then creates and pushes the vX.Y.Z tag. To release, just bump VERSION.
   release:
     needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write # needed to push the version tag
       id-token: write # needed for RubyGems.org trusted publishing
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
-      - name: Check tag matches gem version
+
+      - name: Read version and check for existing tag
+        id: version
         run: |
           version=$(ruby -Ilib -e 'require "englishnepalidateconverter/version"; puts EnglishNepaliDateConverter::VERSION')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match gem version $version"
-            exit 1
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "tag_exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag v$version already exists"
+          else
+            echo "tag_exists=false" >> "$GITHUB_OUTPUT"
+            echo "Tag v$version does not exist yet, releasing"
           fi
+
+      - name: Decide whether to release
+        id: release
+        run: |
+          if [ "${{ steps.version.outputs.tag_exists }}" = "false" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Version unchanged, nothing to release"
+          fi
+
       - name: Build gems
+        if: steps.release.outputs.publish == 'true'
         run: |
           ruby -rrubygems/package -e '
             spec = Gem::Specification.load("englishnepalidateconverter.gemspec")
@@ -55,9 +76,13 @@ jobs:
             end
           '
           ls -l *.gem
+
       - name: Configure RubyGems credentials
+        if: steps.release.outputs.publish == 'true'
         uses: rubygems/configure-rubygems-credentials@v2.2.0
+
       - name: Push gems to RubyGems.org
+        if: steps.release.outputs.publish == 'true'
         run: |
           for gem in *.gem; do
             if output=$(gem push "$gem" 2>&1); then
@@ -69,3 +94,10 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Create and push version tag
+        if: steps.release.outputs.publish == 'true' && steps.version.outputs.tag_exists == 'false'
+        run: |
+          tag="v${{ steps.version.outputs.version }}"
+          git tag "$tag"
+          git push origin "$tag"
