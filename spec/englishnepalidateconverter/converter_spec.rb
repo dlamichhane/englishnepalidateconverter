@@ -23,6 +23,10 @@ describe EnglishNepaliDateConverter::Converter do
       expect(bs_parts(described_class.to_bs(Date.new(2034, 4, 13)))).to eq([2090, 12, 30])
     end
 
+    it "converts 2027-01-21 to 7 Magh 2083" do
+      expect(bs_parts(described_class.to_bs(Date.new(2027, 1, 21)))).to eq([2083, 10, 7])
+    end
+
     it "converts a DateTime late on the last supported day" do
       expect(bs_parts(described_class.to_bs(DateTime.new(2034, 4, 13, 23)))).to eq([2090, 12, 30])
     end
@@ -43,6 +47,15 @@ describe EnglishNepaliDateConverter::Converter do
       result = described_class.to_ad(EnglishNepaliDateConverter::BSDate.new(2082, 5, 18))
 
       expect(result).to eq(Date.new(2025, 9, 3))
+    end
+
+    it "uses the published 2081-2083 month lengths" do
+      expect(described_class.to_ad(2083, 10, 7)).to eq(Date.new(2027, 1, 21))
+      expect(described_class.to_ad(2083, 10, 1)).to eq(Date.new(2027, 1, 15))
+      expect(described_class.to_ad(2083, 9, 30)).to eq(Date.new(2027, 1, 14))
+      expect(described_class.to_ad(2083, 8, 1)).to eq(Date.new(2026, 11, 17))
+      expect(described_class.to_ad(2082, 10, 1)).to eq(Date.new(2026, 1, 15))
+      expect(described_class.to_ad(2081, 2, 32)).to eq(Date.new(2024, 6, 14))
     end
 
     it "converts year, month and day arguments to an AD date" do
